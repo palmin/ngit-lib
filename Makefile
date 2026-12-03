@@ -144,11 +144,13 @@ libgit2.xcframework:
 	rm -rf libgit2.xcframework
 	lipo -create $(STATIC_MACOS) $(STATIC_MACOS_ARM64) -output ${TARGETDIR}/libgit2static_macos.a
 	lipo -create $(STATIC_MACOS_CATALYST) $(STATIC_MACOS_CATALYST_ARM64) -output ${TARGETDIR}/libgit2static_catalyst.a
-	# Find the actual SDK directories with headers
-	$(eval IOS_HEADERS := $(shell find $(TARGETDIR)/bin -type d -name "iPhoneOS*-arm64.sdk" -exec test -d {}/include \; -print | head -1)/include)
-	$(eval MACOS_HEADERS := $(shell find $(TARGETDIR)/bin -type d -name "MacOSX*-arm64.sdk" -exec test -d {}/include \; -print | head -1)/include)
-	$(eval CATALYST_HEADERS := $(shell find $(TARGETDIR)/bin -type d -name "MacOSX*-x86_64.sdk" -exec test -d {}/include \; -print | head -1)/include)
-	$(eval SIM_HEADERS := $(shell find $(TARGETDIR)/bin -type d -name "iPhoneSimulator*-arm64.sdk" -exec test -d {}/include \; -print | head -1)/include)
+	# headers from the SDK the build scripts just used, as target/bin keeps stale folders from older Xcodes
+	$(eval IOS_SDK := $(shell xcrun -sdk iphoneos --show-sdk-version))
+	$(eval MACOS_SDK := $(shell xcrun -sdk macosx --show-sdk-version))
+	$(eval IOS_HEADERS := $(TARGETDIR)/bin/iPhoneOS$(IOS_SDK)-arm64.sdk/include)
+	$(eval MACOS_HEADERS := $(TARGETDIR)/bin/MacOSX$(MACOS_SDK)-arm64.sdk/include)
+	$(eval CATALYST_HEADERS := $(TARGETDIR)/bin/MacOSX$(MACOS_SDK)-x86_64.sdk/include)
+	$(eval SIM_HEADERS := $(TARGETDIR)/bin/iPhoneSimulator$(IOS_SDK)-arm64.sdk/include)
 	xcodebuild -create-xcframework \
 		-library $(STATIC_IOS) -headers $(IOS_HEADERS) \
 		-library ${TARGETDIR}/libgit2static_macos.a -headers $(MACOS_HEADERS) \
